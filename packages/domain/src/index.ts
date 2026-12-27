@@ -93,3 +93,36 @@ export function formatDistance(meters: number): string {
   if (m < 1000) return `${m} m`;
   return `${(m / 1000).toFixed(1)} km`;
 }
+
+export interface CheckInQrPayload {
+  cafeId: string;
+  token: string;
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const QR_TOKEN_RE = /^[A-Za-z0-9_-]{8,128}$/;
+
+/**
+ * Safely parse a CaféQuest counter QR URL (full http/https or relative /checkin path).
+ * Returns null for non-CaféQuest URLs, unsafe schemes, malformed UUIDs, or invalid tokens.
+ */
+export function parseCheckInQrPayload(raw: string): CheckInQrPayload | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  let url: URL;
+  try {
+    url = new URL(trimmed, 'https://cafequest.local');
+  } catch {
+    return null;
+  }
+
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+  if (url.pathname !== '/checkin' && !url.pathname.endsWith('/checkin')) return null;
+
+  const cafeId = url.searchParams.get('cafe')?.trim() ?? '';
+  const token = url.searchParams.get('token')?.trim() ?? '';
+  if (!UUID_RE.test(cafeId) || !QR_TOKEN_RE.test(token)) return null;
+
+  return { cafeId, token };
+}

@@ -9,6 +9,7 @@ import type {
   Reward,
   RewardKind,
   UserReward,
+  CheckIn,
   OwnerCafeStats,
   LeaderboardRow,
   CheckInMethod,
@@ -318,6 +319,43 @@ export async function redeemUserReward(
 /** Per-café check-in analytics for cafés owned by the signed-in user. */
 export async function getMyCafeStats(sb: CafeQuestClient): Promise<OwnerCafeStats[]> {
   return rpc(sb, 'get_my_cafe_stats', {});
+}
+
+export type CheckInHistoryItem = {
+  checkIn: CheckIn;
+  cafeName: string;
+  cafeCategory: string | null;
+};
+
+/** Caller's recent verified check-ins joined with café names & categories (RLS-scoped). */
+export async function getMyCheckIns(
+  sb: CafeQuestClient,
+  limit = 15
+): Promise<CheckInHistoryItem[]> {
+  const { data: rows, error } = await sb
+    .from('check_in')
+    .select('*')
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  if (!rows || rows.length === 0) return [];
+
+  const cafeIds = Array.from(new Set(rows.map((r) => r.cafe_id)));
+  const { data: cafes, error: cafeErr } = await sb
+    .from('cafe')
+    .select('id, name, category')
+    .in('id', cafeIds);
+  if (cafeErr) throw cafeErr;
+
+  const cafeById = new Map((cafes ?? []).map((c) => [c.id, c]));
+  return rows.map((checkIn) => {
+    const cafe = cafeById.get(checkIn.cafe_id);
+    return {
+      checkIn,
+      cafeName: cafe?.name ?? 'Partner café',
+      cafeCategory: cafe?.category ?? null,
+    };
+  });
 }
 
 /** The caller's quest enrollments (all statuses). RLS scopes rows to the signed-in user. */

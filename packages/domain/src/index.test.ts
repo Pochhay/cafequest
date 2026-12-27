@@ -13,6 +13,7 @@ import {
   distanceMeters,
   formatDistance,
   GPS_CHECKIN_RADIUS_METERS,
+  parseCheckInQrPayload,
 } from './index';
 
 describe('xpForLevel', () => {
@@ -140,5 +141,44 @@ describe('geo distance helpers', () => {
     expect(formatDistance(1000)).toBe('1.0 km');
     expect(formatDistance(2430)).toBe('2.4 km');
     expect(formatDistance(-12)).toBe('0 m');
+  });
+});
+
+describe('parseCheckInQrPayload', () => {
+  const validId = 'f3073342-5a10-4fbb-90eb-c696f50d1fad';
+  const validToken = '0123456789abcdef0123456789abcdef';
+
+  it('parses full https, localhost http, and relative /checkin QR URLs', () => {
+    expect(
+      parseCheckInQrPayload(`https://cafequest.app/checkin?cafe=${validId}&token=${validToken}`)
+    ).toEqual({ cafeId: validId, token: validToken });
+
+    expect(
+      parseCheckInQrPayload(`http://localhost:3000/checkin?cafe=${validId}&token=${validToken}`)
+    ).toEqual({ cafeId: validId, token: validToken });
+
+    expect(
+      parseCheckInQrPayload(`  /checkin?cafe=${validId}&token=${validToken}  `)
+    ).toEqual({ cafeId: validId, token: validToken });
+  });
+
+  it('rejects non-checkin paths, unsafe schemes, bad UUIDs, and short tokens', () => {
+    expect(
+      parseCheckInQrPayload(`https://evil.example/phish?cafe=${validId}&token=${validToken}`)
+    ).toBeNull();
+    expect(
+      parseCheckInQrPayload(`javascript:alert(1)//checkin?cafe=${validId}&token=${validToken}`)
+    ).toBeNull();
+    expect(
+      parseCheckInQrPayload(`data:text/plain,/checkin?cafe=${validId}&token=${validToken}`)
+    ).toBeNull();
+    expect(
+      parseCheckInQrPayload(`https://cafequest.app/checkin?cafe=not-a-uuid&token=${validToken}`)
+    ).toBeNull();
+    expect(
+      parseCheckInQrPayload(`https://cafequest.app/checkin?cafe=${validId}&token=short`)
+    ).toBeNull();
+    expect(parseCheckInQrPayload('just some random text')).toBeNull();
+    expect(parseCheckInQrPayload('')).toBeNull();
   });
 });

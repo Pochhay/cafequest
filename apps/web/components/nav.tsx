@@ -78,6 +78,7 @@ export function SiteFooter({ city }: { city: string }) {
         <nav className="footer-links" aria-label="Footer">
           <Link href="/cafes">Cafés</Link>
           <Link href="/quests">Quests</Link>
+          <Link href="/checkin">Scan QR</Link>
           <Link href="/leaderboard">Leaderboard</Link>
           <Link href="/owner">Owner tools</Link>
         </nav>

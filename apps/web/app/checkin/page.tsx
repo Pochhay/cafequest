@@ -5,12 +5,14 @@ import { createClient } from '../../utils/supabase/server';
 import { getSessionUser } from '../../utils/supabase/session';
 import { MapPinIcon, QrIcon } from '../../components/icons';
 import { QrCheckIn } from './qr-check-in';
+import { QrScannerLoader } from './qr-scanner-loader';
 
 export const dynamic = 'force-dynamic';
 
 /**
- * QR deep-link landing page. Café QR codes encode /checkin?cafe=<id>&token=<qr_secret>;
- * the token is only relayed to the record_check_in RPC, which does the verification.
+ * QR check-in & in-app scanner route.
+ *   - With ?cafe=<id>&token=<qr_secret>: relays token to record_check_in RPC.
+ *   - Without params (or partial link): opens the in-app camera/photo QR scanner.
  */
 export default async function CheckInPage({
   searchParams,
@@ -20,21 +22,32 @@ export default async function CheckInPage({
   const { cafe: cafeId, token } = await searchParams;
 
   if (!cafeId || !token) {
+    const partialLink = Boolean(cafeId) !== Boolean(token);
     return (
       <main className="container container--narrow reveal">
         <div className="page-head">
-          <h1>Check in</h1>
-        </div>
-        <div className="card">
-          <p className="error" style={{ marginTop: 0 }}>
-            Invalid check-in link. Scan the QR code at the café counter.
+          <span className="eyebrow">
+            <QrIcon size={13} />
+            Counter Check-in
+          </span>
+          <h1>Scan a café QR</h1>
+          <p className="muted">
+            Scan the QR card at the counter to stamp your passport and earn XP.
           </p>
-          <div className="hero-actions" style={{ marginTop: '1rem' }}>
-            <Link className="btn btn--sm" href="/cafes">
-              Browse cafés
-            </Link>
-          </div>
         </div>
+
+        <div className="card card-stack">
+          {partialLink && (
+            <p className="error" style={{ margin: 0 }}>
+              That check-in link was incomplete. Scan the café&apos;s QR code again below.
+            </p>
+          )}
+          <QrScannerLoader />
+        </div>
+
+        <p className="muted" style={{ marginTop: '1.1rem', textAlign: 'center' }}>
+          Not at the counter? <Link href="/cafes">Browse cafés</Link> for GPS check-in within 100m.
+        </p>
       </main>
     );
   }

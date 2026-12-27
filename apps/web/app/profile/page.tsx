@@ -1,15 +1,31 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { getMyQuests, getMyRewards, getProfile, type UnlockedReward } from '@cafequest/api-client';
+import {
+  getMyCheckIns,
+  getMyQuests,
+  getMyRewards,
+  getProfile,
+  type CheckInHistoryItem,
+  type UnlockedReward,
+} from '@cafequest/api-client';
 import { levelFromXp, rankForLevel, xpToNextLevel, xpForLevel } from '@cafequest/domain';
 import { createClient } from '../../utils/supabase/server';
 import { getSessionUser } from '../../utils/supabase/session';
 import { safeDisplayName } from '../../utils/redirect';
-import { CupIcon } from '../../components/icons';
+import { ArrowRightIcon, CupIcon, QrIcon } from '../../components/icons';
 import { ProfileActions } from './profile-actions';
 import { RewardWallet } from './reward-wallet';
 
 export const dynamic = 'force-dynamic';
+
+function formatVisitDate(iso: string): string {
+  return new Date(iso).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
 
 export default async function ProfilePage() {
   const user = await getSessionUser();
@@ -17,11 +33,12 @@ export default async function ProfilePage() {
   const supabase = await createClient();
   const defaultCity = process.env.NEXT_PUBLIC_DEFAULT_CITY || 'Phnom Penh';
 
-  const [profile, checkInRes, myQuests, myRewards] = await Promise.all([
+  const [profile, checkInRes, myQuests, myRewards, checkInHistory] = await Promise.all([
     getProfile(supabase, user.id),
     supabase.from('check_in').select('*', { count: 'exact', head: true }).eq('user_id', user.id),
     getMyQuests(supabase).catch(() => []),
     getMyRewards(supabase).catch(() => [] as UnlockedReward[]),
+    getMyCheckIns(supabase, 15).catch(() => [] as CheckInHistoryItem[]),
   ]);
 
   if (!profile) {
@@ -104,6 +121,10 @@ export default async function ProfilePage() {
             <Link className="btn" href="/quests">
               My quests
             </Link>
+            <Link className="btn btn--ghost" href="/checkin">
+              <QrIcon size={16} />
+              Scan counter QR
+            </Link>
             <Link className="btn btn--ghost" href="/cafes">
               Browse cafés
             </Link>
@@ -126,6 +147,50 @@ export default async function ProfilePage() {
           </span>
         </div>
         <RewardWallet rewards={myRewards} />
+      </section>
+
+      <section id="history" style={{ marginTop: '2.75rem' }}>
+        <div className="section-head">
+          <h2>Visit history</h2>
+          <span className="chip chip--linen mono">
+            {checkInRes.count ?? checkInHistory.length} total
+          </span>
+        </div>
+
+        {checkInHistory.length === 0 ? (
+          <div className="empty-card">
+            <p className="muted" style={{ margin: '0 0 1rem' }}>
+              No visits recorded yet — scan a café QR or check in with GPS to start your log.
+            </p>
+            <div className="hero-actions" style={{ justifyContent: 'center', marginTop: 0 }}>
+              <Link className="btn btn--sm" href="/checkin">
+                <QrIcon size={15} />
+                Scan counter QR
+              </Link>
+              <Link className="btn btn--ghost btn--sm" href="/cafes">
+                Browse cafés
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <ul className="history-list" aria-label="Recent café check-ins">
+            {checkInHistory.map((item) => (
+              <li key={item.checkIn.id}>
+                <Link href={`/cafes/${item.checkIn.cafe_id}`} className="history-row">
+                  <span className="history-row__main">
+                    <strong>{item.cafeName}</strong>
+                    {item.cafeCategory && <span className="chip">{item.cafeCategory}</span>}
+                    <span className="chip chip--linen mono">{item.checkIn.method}</span>
+                  </span>
+                  <span className="history-row__meta mono">
+                    {formatVisitDate(item.checkIn.created_at)}
+                    <ArrowRightIcon size={14} />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </main>
   );

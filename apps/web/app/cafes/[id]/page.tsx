@@ -126,10 +126,14 @@ export default async function CafePage({ params }: { params: Promise<{ id: strin
               <QrIcon size={20} />
               At the counter
             </h2>
-            <p className="muted" style={{ marginBottom: 0 }}>
+            <p className="muted" style={{ marginBottom: '0.9rem' }}>
               Spot the CaféQuest QR card beside the register? Scan it with your phone camera for
               an instant counter-verified check-in. GPS check-in works within 100m.
             </p>
+            <Link className="btn btn--ghost btn--sm" href="/checkin">
+              <QrIcon size={15} />
+              Open QR scanner
+            </Link>
           </div>
 
           <div className="card">

@@ -1453,6 +1453,142 @@ a:hover { color: var(--accent-deep); }
   gap: 0.2rem;
 }
 
+/* ---------- QR scanner & visit history ---------- */
+
+.scanner-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.scanner-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 360px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--house);
+  border: 1.5px solid rgba(224, 176, 92, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scanner-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.scanner-video--live {
+  opacity: 1;
+}
+
+.scanner-placeholder {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--on-dark-soft);
+  font-size: 0.94rem;
+}
+.scanner-placeholder svg {
+  stroke: var(--gold-bright);
+}
+
+.scanner-reticle {
+  position: relative;
+  z-index: 2;
+  width: 58%;
+  aspect-ratio: 1 / 1;
+  max-width: 210px;
+  pointer-events: none;
+}
+.scanner-reticle .corner {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-color: var(--gold-bright);
+  border-style: solid;
+  border-width: 0;
+}
+.corner--tl { top: 0; left: 0; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 8px; }
+.corner--tr { top: 0; right: 0; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 8px; }
+.corner--bl { bottom: 0; left: 0; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 8px; }
+.corner--br { bottom: 0; right: 0; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 8px; }
+
+.scanner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.scanner-actions .btn {
+  flex: 1 1 160px;
+}
+
+.scanner-manual {
+  border-top: 1px dashed var(--line);
+  padding-top: 0.85rem;
+}
+.scanner-manual summary {
+  cursor: pointer;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--awning);
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+}
+
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.history-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1.05rem;
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+.history-row:hover {
+  border-color: var(--awning);
+  transform: translateY(-1px);
+  color: var(--ink);
+}
+.history-row__main {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.history-row__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+
 /* Warm MapLibre control overrides */
 .map-frame .maplibregl-ctrl-group {
   background: var(--card);
