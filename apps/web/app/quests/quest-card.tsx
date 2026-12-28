@@ -6,6 +6,7 @@ import type { Quest, Reward, UserQuest } from '@cafequest/types';
 import { questPercent } from '@cafequest/domain';
 import { joinQuest } from '@cafequest/api-client';
 import { createClient } from '../../utils/supabase/client';
+import { trackEvent } from '../../utils/analytics';
 import { CheckIcon, CupIcon, GiftIcon, SparkleIcon } from '../../components/icons';
 
 function typeLabel(type: Quest['type']): string {
@@ -69,6 +70,7 @@ export function QuestCard({
     setError(null);
     try {
       await joinQuest(createClient(), quest.id, userId);
+      trackEvent('quest_joined', { questId: quest.id, questType: quest.type });
       setJoined(true);
       router.refresh();
     } catch (e) {

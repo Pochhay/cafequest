@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { claimCafe } from '@cafequest/api-client';
 import { createClient } from '../../utils/supabase/client';
+import { trackEvent } from '../../utils/analytics';
 
 export function ClaimCafeButton({ cafeId }: { cafeId: string }) {
   const router = useRouter();
@@ -15,6 +16,7 @@ export function ClaimCafeButton({ cafeId }: { cafeId: string }) {
     setError(null);
     try {
       await claimCafe(createClient(), cafeId);
+      trackEvent('cafe_claimed', { cafeId });
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Claim failed.');

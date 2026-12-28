@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { recordCheckIn, type CheckInResult } from '@cafequest/api-client';
 import { createClient } from '../../../utils/supabase/client';
+import { trackEvent } from '../../../utils/analytics';
 import { CheckIcon, GiftIcon, TrophyIcon } from '../../../components/icons';
 
 type State =
@@ -47,6 +48,19 @@ export function CheckInButton({ cafeId }: { cafeId: string }) {
             questsCompleted: result.questsCompleted,
             rewardsGranted: result.rewardsGranted,
           });
+          trackEvent('check_in_completed', {
+            cafeId,
+            method: 'gps',
+            xpAwarded: result.xpAwarded,
+            questsCompletedCount: result.questsCompleted.length,
+            rewardsGrantedCount: result.rewardsGranted.length,
+          });
+          for (const q of result.questsCompleted) {
+            trackEvent('quest_completed', { questId: q.questId, xpReward: q.xpReward });
+          }
+          for (const r of result.rewardsGranted) {
+            trackEvent('reward_unlocked', { rewardId: r.rewardId, kind: r.kind });
+          }
           router.refresh();
         } catch (e) {
           setState({

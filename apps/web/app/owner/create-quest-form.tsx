@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { createQuest, type OwnedReward } from '@cafequest/api-client';
 import { createClient } from '../../utils/supabase/client';
+import { trackEvent } from '../../utils/analytics';
 
 export function CreateQuestForm({
   cafeId,
@@ -38,6 +39,12 @@ export function CreateQuestForm({
         target,
         xpReward,
         rewardId: rewardId || null,
+      });
+      trackEvent('owner_quest_created', {
+        cafeId,
+        target,
+        xpReward,
+        hasReward: Boolean(rewardId),
       });
       setDone(true);
       setTitle('');

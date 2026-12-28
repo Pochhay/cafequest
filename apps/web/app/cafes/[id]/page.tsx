@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Quest } from '@cafequest/types';
 import { getActiveQuests, getCafe } from '@cafequest/api-client';
+import { isValidUuid } from '@cafequest/domain';
 import { createClient } from '../../../utils/supabase/server';
 import { getSessionUser } from '../../../utils/supabase/session';
 import { CafeMapLoader } from '../../../components/cafe-map-loader';
@@ -25,6 +26,7 @@ function questMatchesCafe(quest: Quest, cafeId: string, cafeCategory: string | n
 
 export default async function CafePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  if (!isValidUuid(id)) notFound();
   const supabase = await createClient();
 
   const [cafe, user, activeQuests] = await Promise.all([

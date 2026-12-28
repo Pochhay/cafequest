@@ -3,7 +3,8 @@
 import { useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '../../utils/supabase/client';
-import { CheckIcon, CupIcon } from '../../components/icons';
+import { trackEvent } from '../../utils/analytics';
+import { CheckIcon, CupIcon, GoogleIcon } from '../../components/icons';
 
 type Mode = 'login' | 'signup';
 
@@ -26,6 +27,9 @@ function friendlyError(message: string): string {
   }
   if (m.includes('rate limit') || m.includes('too many')) {
     return 'Too many attempts — wait a minute and try again.';
+  }
+  if (m.includes('provider is not enabled') || m.includes('unsupported provider')) {
+    return 'Google sign-in is not enabled on this project yet — use email and password below.';
   }
   return message;
 }
@@ -65,6 +69,7 @@ export function LoginForm({
           setError(friendlyError(error.message));
           return;
         }
+        trackEvent('user_signed_in', { method: 'password' });
       } else {
         const trimmedName = displayName.trim();
         const { data, error } = await supabase.auth.signUp({
@@ -82,6 +87,7 @@ export function LoginForm({
           setError(friendlyError(error.message));
           return;
         }
+        trackEvent('user_signed_up', { method: 'password', city: DEFAULT_CITY });
         if (!data.session) {
           // Email confirmation is on for this project — no session until confirmed.
           setLinkSent(true);
@@ -91,6 +97,25 @@ export function LoginForm({
       router.push(nextPath);
       router.refresh();
     } finally {
+      setBusy(false);
+    }
+  }
+
+  async function signInWithGoogle() {
+    setError(null);
+    setBusy(true);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: callbackUrl() },
+      });
+      if (error) {
+        setError(friendlyError(error.message));
+        setBusy(false);
+      }
+    } catch (e) {
+      setError(friendlyError(e instanceof Error ? e.message : 'Google sign-in failed.'));
       setBusy(false);
     }
   }
@@ -105,7 +130,10 @@ export function LoginForm({
     });
     setBusy(false);
     if (error) setError(friendlyError(error.message));
-    else setLinkSent(true);
+    else {
+      trackEvent('user_signed_in', { method: 'magic_link_requested' });
+      setLinkSent(true);
+    }
   }
 
   if (linkSent) {
@@ -152,6 +180,21 @@ export function LoginForm({
       </div>
 
       <div className="card">
+        <button
+          type="button"
+          className="btn btn--ghost"
+          style={{ width: '100%' }}
+          onClick={signInWithGoogle}
+          disabled={busy}
+        >
+          <GoogleIcon size={18} />
+          Continue with Google
+        </button>
+
+        <div className="oauth-divider" aria-hidden="true">
+          <span>or with email</span>
+        </div>
+
         <form onSubmit={submit} className="form">
           <div className="segmented" role="group" aria-label="Log in or create account">
             <button

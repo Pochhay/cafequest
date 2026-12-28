@@ -13,6 +13,7 @@ import {
   distanceMeters,
   formatDistance,
   GPS_CHECKIN_RADIUS_METERS,
+  isValidUuid,
   parseCheckInQrPayload,
 } from './index';
 
@@ -180,5 +181,20 @@ describe('parseCheckInQrPayload', () => {
     ).toBeNull();
     expect(parseCheckInQrPayload('just some random text')).toBeNull();
     expect(parseCheckInQrPayload('')).toBeNull();
+  });
+});
+
+describe('isValidUuid', () => {
+  it('accepts valid lowercase and uppercase UUIDs', () => {
+    expect(isValidUuid('f3073342-5a10-4fbb-90eb-c696f50d1fad')).toBe(true);
+    expect(isValidUuid('F3073342-5A10-4FBB-90EB-C696F50D1FAD')).toBe(true);
+    expect(isValidUuid('  f3073342-5a10-4fbb-90eb-c696f50d1fad  ')).toBe(true);
+  });
+
+  it('rejects malformed or empty strings', () => {
+    expect(isValidUuid('')).toBe(false);
+    expect(isValidUuid('not-a-valid-uuid')).toBe(false);
+    expect(isValidUuid('f3073342-5a10-4fbb-90eb-c696f50d1fa')).toBe(false);
+    expect(isValidUuid("1' OR '1'='1")).toBe(false);
   });
 });

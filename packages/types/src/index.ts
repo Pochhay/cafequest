@@ -8,6 +8,18 @@ export type UserQuestStatus = 'active' | 'completed' | 'expired';
 export type CheckInMethod = 'qr' | 'gps';
 export type RewardKind = 'badge' | 'discount' | 'free_item' | 'secret_menu';
 
+export type AnalyticsEventName =
+  | 'user_signed_up'
+  | 'user_signed_in'
+  | 'quest_joined'
+  | 'quest_completed'
+  | 'check_in_completed'
+  | 'reward_unlocked'
+  | 'reward_redeemed'
+  | 'cafe_claimed'
+  | 'owner_quest_created'
+  | 'owner_reward_created';
+
 export type Profile = {
   id: string;
   role: Role;

@@ -1,6 +1,7 @@
 import './globals.css';
 import type { ReactNode } from 'react';
 import { Fraunces, Karla, IBM_Plex_Mono } from 'next/font/google';
+import { AnalyticsProvider } from '../components/analytics-provider';
 import { SiteFooter, SiteHeader, TabBar } from '../components/nav';
 import { getSessionUser } from '../utils/supabase/session';
 
@@ -30,6 +31,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="en" className={`${fraunces.variable} ${karla.variable} ${plexMono.variable}`}>
       <body>
+        <AnalyticsProvider userId={user?.id ?? null} />
         <SiteHeader signedIn={user !== null} />
         <div className="page-shell">{children}</div>
         <SiteFooter city={city} />

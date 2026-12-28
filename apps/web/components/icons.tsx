@@ -267,3 +267,36 @@ export function UploadIcon(props: IconProps) {
     </Svg>
   );
 }
+
+export function GoogleIcon({ size = 18, className }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      className={className}
+      aria-hidden="true"
+    >
+      <path
+        d="M21.8 12.23c0-.68-.06-1.36-.18-2.02H12v3.83h5.5a4.7 4.7 0 0 1-2.04 3.08v2.56h3.3c1.93-1.78 3.04-4.4 3.04-7.45Z"
+        fill="currentColor"
+      />
+      <path
+        d="M12 22c2.75 0 5.06-.91 6.75-2.46l-3.3-2.56c-.91.61-2.08.97-3.45.97-2.65 0-4.9-1.79-5.7-4.2H2.89v2.64A10 10 0 0 0 12 22Z"
+        fill="currentColor"
+        opacity="0.82"
+      />
+      <path
+        d="M6.3 13.75A6 6 0 0 1 6 12c0-.61.11-1.2.3-1.75V7.61H2.89A10 10 0 0 0 2 12c0 1.61.39 3.14 1.07 4.39l3.23-2.64Z"
+        fill="currentColor"
+        opacity="0.65"
+      />
+      <path
+        d="M12 6.05c1.5 0 2.84.52 3.9 1.52l2.92-2.92C17.05 3.01 14.74 2 12 2a10 10 0 0 0-8.93 5.61l3.23 2.64c.8-2.41 3.05-4.2 5.7-4.2Z"
+        fill="currentColor"
+        opacity="0.9"
+      />
+    </svg>
+  );
+}

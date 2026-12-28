@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getCafe } from '@cafequest/api-client';
+import { isValidUuid } from '@cafequest/domain';
 import { createClient } from '../../utils/supabase/server';
 import { getSessionUser } from '../../utils/supabase/session';
 import { MapPinIcon, QrIcon } from '../../components/icons';
@@ -21,8 +22,8 @@ export default async function CheckInPage({
 }) {
   const { cafe: cafeId, token } = await searchParams;
 
-  if (!cafeId || !token) {
-    const partialLink = Boolean(cafeId) !== Boolean(token);
+  if (!cafeId || !token || !isValidUuid(cafeId)) {
+    const partialLink = Boolean(cafeId) || Boolean(token);
     return (
       <main className="container container--narrow reveal">
         <div className="page-head">
@@ -39,7 +40,7 @@ export default async function CheckInPage({
         <div className="card card-stack">
           {partialLink && (
             <p className="error" style={{ margin: 0 }}>
-              That check-in link was incomplete. Scan the café&apos;s QR code again below.
+              That check-in link was invalid or incomplete. Scan the café&apos;s QR code again below.
             </p>
           )}
           <QrScannerLoader />

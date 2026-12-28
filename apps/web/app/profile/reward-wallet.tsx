@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { redeemUserReward, type UnlockedReward } from '@cafequest/api-client';
 import { createClient } from '../../utils/supabase/client';
+import { trackEvent } from '../../utils/analytics';
 import { CheckIcon, TicketIcon } from '../../components/icons';
 
 function formatKind(kind: UnlockedReward['reward']['kind']): string {
@@ -41,6 +42,7 @@ function RewardTicket({ item }: { item: UnlockedReward }) {
     setError(null);
     try {
       const res = await redeemUserReward(createClient(), item.userReward.id);
+      trackEvent('reward_redeemed', { rewardId: item.reward.id, kind: item.reward.kind });
       setRedeemedAt(res.redeemedAt);
       setConfirming(false);
       router.refresh();

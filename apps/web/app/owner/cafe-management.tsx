@@ -10,6 +10,7 @@ import {
   type OwnedReward,
 } from '@cafequest/api-client';
 import { createClient } from '../../utils/supabase/client';
+import { trackEvent } from '../../utils/analytics';
 import { GiftIcon, SparkleIcon } from '../../components/icons';
 
 function formatKind(kind: RewardKind): string {
@@ -87,6 +88,11 @@ export function CafeManagement({
         label: cleanLabel,
         value: value.trim() || undefined,
         code: code.trim() || undefined,
+      });
+      trackEvent('owner_reward_created', {
+        cafeId,
+        kind,
+        hasCode: Boolean(code.trim()),
       });
       setLabel('');
       setValue('');

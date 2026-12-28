@@ -102,6 +102,11 @@ export interface CheckInQrPayload {
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const QR_TOKEN_RE = /^[A-Za-z0-9_-]{8,128}$/;
 
+/** Strict UUID format guard (prevents Postgres 22P02 crashes on route params). */
+export function isValidUuid(value: string): boolean {
+  return UUID_RE.test(value.trim());
+}
+
 /**
  * Safely parse a CaféQuest counter QR URL (full http/https or relative /checkin path).
  * Returns null for non-CaféQuest URLs, unsafe schemes, malformed UUIDs, or invalid tokens.
@@ -122,7 +127,7 @@ export function parseCheckInQrPayload(raw: string): CheckInQrPayload | null {
 
   const cafeId = url.searchParams.get('cafe')?.trim() ?? '';
   const token = url.searchParams.get('token')?.trim() ?? '';
-  if (!UUID_RE.test(cafeId) || !QR_TOKEN_RE.test(token)) return null;
+  if (!isValidUuid(cafeId) || !QR_TOKEN_RE.test(token)) return null;
 
   return { cafeId, token };
 }
